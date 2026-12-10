@@ -61,6 +61,6 @@ form.addEventListener('submit', async (event) => {
   } catch (error) {
     resultCount.textContent = 'Could not load';
     results.innerHTML = `<div class="error-state"><strong>We couldn’t load your matches</strong>${escapeHtml(error.message)}<br /><button class="primary-button" style="margin:22px auto 0;max-width:190px" onclick="document.querySelector('#scheme-form').requestSubmit()">Try again ↗</button></div>`;
-    showToast('Please check that the Spring Boot server is running.');
+    showToast('Please try again. Scheme search is temporarily unavailable.');
   }
 });
