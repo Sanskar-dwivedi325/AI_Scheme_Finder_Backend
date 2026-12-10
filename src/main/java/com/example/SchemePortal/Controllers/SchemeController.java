@@ -2,7 +2,6 @@ package com.example.SchemePortal.Controllers;
 
 import com.example.SchemePortal.Services.SchemeService;
 import com.example.SchemePortal.helper.BuildPromptFromFilter;
-import com.example.SchemePortal.model.UserQuery;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -33,6 +32,20 @@ public class SchemeController {
             System.out.println(e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body("{\"error\": \"" + e.getMessage().replace("\"", "'") + "\"}");
+        }
+    }
+
+    @PostMapping("/profile/refine")
+    public ResponseEntity<String> refineProfile(@RequestBody Map<String, Object> body) {
+        try {
+            Object transcript = body.get("transcript");
+            if (transcript == null || transcript.toString().isBlank()) {
+                return ResponseEntity.badRequest().body("{\"error\":\"Transcript is required\"}");
+            }
+            return ResponseEntity.ok(schemeService.refineProfile(transcript.toString()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("{\"error\":\"" + e.getMessage().replace("\"", "'") + "\"}");
         }
     }
 

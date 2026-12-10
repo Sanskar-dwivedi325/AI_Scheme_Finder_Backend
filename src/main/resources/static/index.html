@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Find Indian government schemes matched to your needs." />
+  <title>SchemePortal · Find your benefits</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/voice.css" />
+</head>
+<body>
+  <div class="page-glow glow-one"></div>
+  <div class="page-glow glow-two"></div>
+
+  <header class="topbar shell">
+    <a class="brand" href="/" aria-label="SchemePortal home">
+      <span class="brand-mark"><span></span><span></span><span></span></span>
+      <span>Scheme<span class="brand-accent">Portal</span></span>
+    </a>
+    <div class="secure-note"><span class="status-dot"></span> Personalised for India</div>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div class="eyebrow"><span class="spark">✦</span> Government benefits, made simple</div>
+      <h1>Discover support<br /><em>made for you.</em></h1>
+      <p class="hero-copy">Tell us a little about yourself—or just speak. SchemePortal helps you discover government schemes in a language that feels comfortable.</p>
+      <div class="hero-pills" aria-label="Product benefits">
+        <span>✦ Smart matching</span><span>◉ Government schemes</span><span>⌁ Free to explore</span>
+      </div>
+    </section>
+
+    <section class="workspace" aria-label="Scheme finder">
+      <div class="form-panel">
+        <div class="panel-heading">
+          <div><span class="step-label">STEP 01</span><h2>Build your profile</h2></div>
+          <span class="progress"><b></b><i></i><i></i></span>
+        </div>
+        <p class="panel-intro">Choose the easy way. You can fill this form yourself or let our voice guide ask you simple questions.</p>
+
+        <div class="voice-card" id="voice-card">
+          <div class="voice-icon" aria-hidden="true">⌕</div>
+          <div class="voice-copy"><strong>Talk to SchemePortal</strong><span id="voice-status">Hindi or English · You can stop anytime</span></div>
+          <select id="voice-language" aria-label="Voice language"><option value="hi-IN">हिन्दी</option><option value="en-IN">English</option></select>
+          <button class="voice-button" id="voice-button" type="button" aria-label="Start voice assistant"><span class="mic-dot">●</span><span id="voice-action">Start</span></button>
+        </div>
+        <div class="voice-transcript" aria-live="polite">
+          <span class="transcript-label">YOU SAID</span>
+          <strong id="voice-transcript-text">Your words will appear here while you speak…</strong>
+        </div>
+        <div class="voice-fallback">
+          <input id="voice-text-input" type="text" placeholder="Not hearing you? Type your answer here" aria-label="Type your voice answer" />
+          <button id="voice-text-send" type="button">Use answer</button>
+        </div>
+
+        <form id="scheme-form">
+          <div class="field-grid two-col">
+            <label class="field"><span>State <strong>*</strong></span>
+              <select name="state" required>
+                <option value="All India">All India</option><option>Andhra Pradesh</option><option>Assam</option><option>Bihar</option><option>Delhi</option><option>Gujarat</option><option>Haryana</option><option>Jharkhand</option><option>Karnataka</option><option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option><option>Odisha</option><option>Punjab</option><option>Rajasthan</option><option>Tamil Nadu</option><option>Telangana</option><option>Uttar Pradesh</option><option>West Bengal</option>
+              </select>
+            </label>
+            <label class="field"><span>Age <strong>*</strong></span><input name="age" type="number" min="1" max="120" placeholder="e.g. 28" required /></label>
+          </div>
+          <div class="field-grid two-col">
+            <label class="field"><span>City <small>Optional</small></span><input name="city" placeholder="e.g. Pune" /></label>
+            <label class="field"><span>Annual income <small>Optional</small></span><input name="income" placeholder="e.g. ₹3,00,000" /></label>
+          </div>
+          <div class="field-grid two-col">
+            <label class="field"><span>Gender <small>Optional</small></span><select name="gender"><option value="">Prefer not to say</option><option>Female</option><option>Male</option><option>Other</option></select></label>
+            <label class="field"><span>Occupation <small>Optional</small></span><select name="occupation"><option value="">Select occupation</option><option>Student</option><option>Farmer</option><option>Self-employed</option><option>Private sector</option><option>Government employee</option><option>Job seeker</option><option>Homemaker</option><option>Other</option></select></label>
+          </div>
+          <div class="field-grid two-col">
+            <label class="field"><span>Social category <small>Optional</small></span><select name="caste"><option value="">Prefer not to say</option><option>General</option><option>OBC</option><option>SC</option><option>ST</option><option>Minority</option></select></label>
+            <label class="field"><span>Disability <small>Optional</small></span><select name="disability"><option value="">No / prefer not to say</option><option>Yes</option><option>No</option></select></label>
+          </div>
+          <label class="check-row"><input name="student" type="checkbox" value="true" /><span class="checkmark"></span><span>I am currently a student</span></label>
+          <button class="primary-button" type="submit"><span>Find my schemes</span><span class="button-arrow">↗</span></button>
+          <p class="privacy-note">Your answers are used only to personalise this search.</p>
+        </form>
+      </div>
+
+      <aside class="results-panel" aria-live="polite">
+        <div class="results-top"><div><span class="step-label">STEP 02</span><h2>Your matches</h2></div><span id="result-count" class="result-count">Ready when you are</span></div>
+        <div id="results" class="results-body">
+          <div class="empty-state"><div class="empty-orbit"><span>✦</span></div><h3>Your best matches<br />will appear here.</h3><p>Complete your profile and let SchemeSetu do the searching.</p><div class="empty-line"></div><small>Usually takes less than a minute</small></div>
+        </div>
+      </aside>
+    </section>
+    <footer><span>SchemePortal</span><span>Built to make public benefits easier to find.</span></footer>
+  </main>
+  <div id="toast" class="toast" role="alert"></div>
+  <script src="/app.js"></script>
+  <script src="/voice.js?v=6"></script>
+</body>
+</html>

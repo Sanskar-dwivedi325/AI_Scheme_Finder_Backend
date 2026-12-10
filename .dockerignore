@@ -1,0 +1,11 @@
+# Never send local secrets to a Docker build context.
+.env
+.env.*
+!.env.example
+
+# Local and generated files
+target/
+.git/
+.idea/
+.vscode/
+*.log

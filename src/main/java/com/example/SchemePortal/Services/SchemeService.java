@@ -1,98 +1,84 @@
 package com.example.SchemePortal.Services;
 
-
-import com.example.SchemePortal.model.UserQuery;
-import okhttp3.MediaType;
-import okhttp3.OkHttpClient;
-import okhttp3.Request;
-import okhttp3.RequestBody;
-import okhttp3.Response;
-import org.json.JSONArray;
-import org.json.JSONObject;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
-
-import java.io.IOException;
 
 @Service
 public class SchemeService {
 
-    @Value("${groq.api.key}")
-    private String GROQ_API_KEY;
+    private final ChatClient chatClient;
 
-    private final OkHttpClient client = new OkHttpClient();
-
-    public String searchSchemes(String query) throws Exception {
-        return callGroqChat(query);
-    }
-    private String callGroqChat(String prompt) throws IOException {
-        if (GROQ_API_KEY == null || GROQ_API_KEY.isEmpty()) {
-            throw new IllegalStateException("GROQ_API_KEY environment variable is not set");
-        }
-
-
-        String jsonPrompt = """
-        You are an AI that recommends the latest Indian government schemes.
-
-        Based on the following user filters, return a list of schemes as a JSON array.
-        Each scheme must have these fields:
-        - title
-        - description
-        - link
-        - source
-        - applicable_states
-        - eligibility_summary
-
-        Respond with JSON only. No markdown or extra text. and try to generate maximum schemes
-
-        Filters:
-        """ + prompt;
-
-        JSONObject payload = new JSONObject()
-                .put("model", "llama-3.3-70b-versatile")
-                .put("messages", new JSONArray()
-                        .put(new JSONObject().put("role", "system")
-                                .put("content", "You are an expert AI that provides JSON-based government scheme recommendations."))
-                        .put(new JSONObject().put("role", "user")
-                                .put("content", jsonPrompt)))
-                .put("temperature", 0.3)
-                .put("max_tokens", 4000);
-
-        RequestBody body = RequestBody.create(payload.toString(), MediaType.get("application/json; charset=utf-8"));
-
-        Request request = new Request.Builder()
-                .url("https://api.groq.com/openai/v1/chat/completions")
-                .header("Authorization", "Bearer " + GROQ_API_KEY)
-                .header("Content-Type", "application/json")
-                .post(body)
-                .build();
-       
-        try (Response response = client.newCall(request).execute()) {
-            String respBody = response.body().string();
-
-            if (!response.isSuccessful()) {
-                throw new IOException("Groq API call failed: " + response.code() + " - " + response.message() + "\n" + respBody);
-            }
-
-            JSONObject json = new JSONObject(respBody);
-            String message = json
-                    .getJSONArray("choices")
-                    .getJSONObject(0)
-                    .getJSONObject("message")
-                    .getString("content");
-
-
-            message = message.replaceAll("(?s)```json|```", "").trim();
-
-
-            if (message.startsWith("[")) {
-                return message;
-            } else {
-
-                return "[" + message + "]";
-            }
-        }
+    public SchemeService(ChatClient.Builder chatClientBuilder) {
+        this.chatClient = chatClientBuilder.build();
     }
 
+    /**
+     * Lets the model call executeSchemeSearch instead of mixing extraction and
+     * recommendation logic in the controller.
+     */
+    public String searchSchemes(String profileQuery) {
+        String response = chatClient.prompt()
+                .system("You coordinate Indian government scheme searches. Call executeSchemeSearch exactly once with a normalized profile, then return only the tool result as a JSON array.")
+                .user("Search using this profile: " + profileQuery)
+                .tools(new SchemeSearchTool(this))
+                .call()
+                .content();
 
+        return extractJson(response, '[', ']');
+    }
+
+    /**
+     * Converts the full voice conversation into a small, validated profile.
+     */
+    public String refineProfile(String transcript) {
+        String safeTranscript = transcript == null ? "" : transcript.trim();
+        if (safeTranscript.length() > 6000) {
+            safeTranscript = safeTranscript.substring(safeTranscript.length() - 6000);
+        }
+
+        String response = chatClient.prompt()
+                .system("Extract an Indian scheme-search profile. Return JSON only; never guess missing facts.")
+                .user("""
+                        Conversation:
+                        %s
+
+                        Return exactly these keys: state, age, city, income, student, gender, occupation, caste, disability, missing_required, ready.
+                        Use null for unknown values. age must be a number or null. student must be boolean or null.
+                        State and age are mandatory. Put missing mandatory keys in missing_required and set ready=true only when both exist.
+                        """.formatted(safeTranscript))
+                .call()
+                .content();
+
+        return extractJson(response, '{', '}');
+    }
+
+    /**
+     * This is the function called by the model. Keep it free of controller code
+     * so it can later call a government-schemes database or external API.
+     */
+    public String recommendSchemes(SchemeProfile profile) {
+        String normalizedProfile = "state=" + profile.state()
+                + ";age=" + profile.age()
+                + ";city=" + profile.city()
+                + ";income=" + profile.income()
+                + ";student=" + profile.student()
+                + ";gender=" + profile.gender()
+                + ";occupation=" + profile.occupation()
+                + ";caste=" + profile.caste()
+                + ";disability=" + profile.disability();
+
+        return extractJson(chatClient.prompt()
+                .system("Return up to 6 relevant Indian government schemes as a JSON array only. Each item must contain title, description, link, source, applicable_states, eligibility_summary. Use official links when known; do not invent URLs. If student=true and age>40, return [].")
+                .user("Normalized profile: " + normalizedProfile)
+                .call()
+                .content(), '[', ']');
+    }
+
+    private String extractJson(String value, char opening, char closing) {
+        if (value == null) return opening == '[' ? "[]" : "{}";
+        String cleaned = value.replace("```json", "").replace("```", "").trim();
+        int start = cleaned.indexOf(opening);
+        int end = cleaned.lastIndexOf(closing);
+        return start >= 0 && end > start ? cleaned.substring(start, end + 1) : cleaned;
+    }
 }

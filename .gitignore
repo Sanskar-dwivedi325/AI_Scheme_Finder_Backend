@@ -31,3 +31,11 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Local secrets ###
+.env
+.env.*
+!.env.example
+
+### Generated documentation ###
+/docs/user-flow/SchemePortal_User_Flow.pdf
